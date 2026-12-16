@@ -183,8 +183,13 @@ Route::get('/details', function () {
 })->name('details.show'); // return view tanpa controller
 
 Route::get('/pam-sop', function () {
-    return view('pam-sop');
+    return view('sop.pam');
 })->name('pam.show'); // return view tanpa controller
+
+// Halaman SOP PAM (view: sop/pam.blade.php)
+Route::get('/sop/pam', function () {
+    return view('sop.pam');
+})->name('sop.pam'); // return view tanpa controller
 
 Route::get('/it-wo', function () {
     return view('it-wo');
