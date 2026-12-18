@@ -74,10 +74,22 @@ class Profile extends Page
         if ($this->signature_data) {
             $signatureData = explode(',', $this->signature_data)[1]; // Hapus header Base64
             $decodedImage = base64_decode($signatureData);
-            $filePath = 'storage/images/ttd_mh_pw/' . $this->email . '.png';
+            $filePath = public_path('storage/images/ttd_mh_pw/' . $this->email . '.png');
 
             // Simpan file menggunakan file_put_contents
-            file_put_contents($filePath, $decodedImage);
+            $written = @file_put_contents($filePath, $decodedImage);
+            clearstatcache(true, $filePath);
+
+            if ($written === false || ! is_file($filePath) || filesize($filePath) === 0) {
+                Notification::make()
+                    ->title('Gagal menyimpan tanda tangan!')
+                    ->body('File tidak dapat ditulis ke: ' . $filePath)
+                    ->danger()
+                    ->persistent()
+                    ->send();
+
+                return;
+            }
         }
 
 

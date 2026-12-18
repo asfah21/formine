@@ -12,7 +12,10 @@
                     @php
                         $signatureFilename = trim((string) $user->email) . '.png';
                         $signaturePath = public_path('storage/images/ttd_mh_pw/' . $signatureFilename);
-                        $signatureVersion = is_file($signaturePath) ? filemtime($signaturePath) : time();
+                        clearstatcache(true, $signaturePath);
+                        $signatureVersion = is_file($signaturePath)
+                            ? filemtime($signaturePath) . '-' . filesize($signaturePath)
+                            : time();
                     @endphp
                     <img src="{{ asset('storage/images/ttd_mh_pw/' . $signatureFilename) . '?v=' . $signatureVersion }}"
                         alt="Belum Ada Tanda Tangan"
