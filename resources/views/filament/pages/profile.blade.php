@@ -84,10 +84,9 @@
             // Ambil data tanda tangan
             const dataURL = signaturePad.toDataURL();
 
-            // Kirimkan data melalui Livewire
+            // Kirimkan data melalui Livewire dalam satu request
             try {
-                await @this.set('signature_data', dataURL); // Set data tanda tangan di Livewire
-                await @this.save(); // Jalankan fungsi Livewire "save"
+                await @this.save(dataURL); // Jalankan fungsi Livewire "save" dengan data tanda tangan
             } catch (error) {
                 console.error('Livewire Error:', error);
                 alert('Gagal menyimpan data. Silakan coba lagi.');

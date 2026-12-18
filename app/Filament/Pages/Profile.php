@@ -53,8 +53,12 @@ class Profile extends Page
         ];
     }
 
-    public function save()
+    public function save($signatureData = null)
     {
+        if (is_string($signatureData) && $signatureData !== '') {
+            $this->signature_data = $signatureData;
+        }
+
         $this->validate([
             'signature_data' => 'required', // Validasi tanda tangan
             'name' => 'required|string|max:255',
@@ -75,7 +79,7 @@ class Profile extends Page
         if ($this->signature_data) {
             $parts = explode(',', $this->signature_data, 2);
             $encodedImage = $parts[1] ?? null;
-            $decodedImage = $encodedImage !== null ? base64_decode($encodedImage, true) : false;
+            $decodedImage = $encodedImage !== null ? base64_decode($encodedImage) : false;
 
             if ($decodedImage === false || $decodedImage === '') {
                 Notification::make()
@@ -87,10 +91,14 @@ class Profile extends Page
                 return;
             }
 
-            $directory = public_path('storage/images/ttd_mh_pw');
-            File::ensureDirectoryExists($directory);
+            // Gunakan path relatif seperti sebelumnya bila foldernya memang ada
+            // (CWD = public), fallback ke public_path agar tetap aman.
+            $relativePath = 'storage/images/ttd_mh_pw/' . $this->email . '.png';
+            $filePath = is_dir(dirname($relativePath))
+                ? $relativePath
+                : public_path($relativePath);
 
-            $filePath = $directory . DIRECTORY_SEPARATOR . $this->email . '.png';
+            File::ensureDirectoryExists(dirname($filePath));
 
             if (file_put_contents($filePath, $decodedImage) === false) {
                 Notification::make()
