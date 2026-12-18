@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use Filament\Pages\Page;
 use Filament\Forms\Components\TextInput;
 use App\Rules\EmailOrId;
+use App\Support\EmployeeSignature;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Filament\Notifications\Notification;
@@ -103,6 +104,40 @@ class Profile extends Page
             ->title('Profile updated successfully!')
             ->success()
             ->send();
+    }
+
+    public function deleteSignature()
+    {
+        if (! EmployeeSignature::existsFor($this->user)) {
+            Notification::make()
+                ->title('Tanda tangan tidak ditemukan')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        $email = trim((string) $this->user->email);
+        EmployeeSignature::deleteFor($email);
+        clearstatcache();
+
+        if (EmployeeSignature::existsFor($this->user)) {
+            Notification::make()
+                ->title('Gagal menghapus tanda tangan')
+                ->body('File tanda tangan tidak dapat dihapus. Periksa izin file di server.')
+                ->danger()
+                ->persistent()
+                ->send();
+
+            return;
+        }
+
+        Notification::make()
+            ->title('Tanda tangan berhasil dihapus')
+            ->success()
+            ->send();
+
+        $this->redirect(static::getUrl());
     }
 }
 

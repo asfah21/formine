@@ -63,6 +63,41 @@ class EmployeeSignature
     }
 
     /**
+     * Hapus semua file tanda tangan milik user berdasarkan email.
+     * Mengembalikan true jika minimal satu file berhasil dihapus.
+     */
+    public static function deleteFor(?string $email): bool
+    {
+        $email = trim((string) $email);
+
+        if ($email === '') {
+            return false;
+        }
+
+        $expectedName = $email . '.png';
+        $deleted = false;
+
+        foreach (static::directories() as $directory) {
+            if (! is_dir($directory)) {
+                continue;
+            }
+
+            foreach (glob($directory . DIRECTORY_SEPARATOR . '*.png') ?: [] as $file) {
+                if (
+                    strcasecmp(basename($file), $expectedName) === 0 &&
+                    is_file($file)
+                ) {
+                    if (@unlink($file)) {
+                        $deleted = true;
+                    }
+                }
+            }
+        }
+
+        return $deleted;
+    }
+
+    /**
      * Cek apakah user sudah memiliki tanda tangan tersimpan.
      */
     public static function existsFor(?Authenticatable $user): bool

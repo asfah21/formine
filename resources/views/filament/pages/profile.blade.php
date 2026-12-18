@@ -8,8 +8,9 @@
         <div>
             <h3 class="mt-1 mb-2 text-sm font-medium text-gray-900 dark:text-white">Your Signature</h3>
             <div class="sm:col-span-2 flex flex-col items-center justify-center w-full p-4 sm:p-6 lg:p-8 bg-white border border-gray-300 rounded-lg shadow-md dark:bg-gray-800 dark:border-gray-600">
-                <div class="flex justify-center items-center">
+                <div class="flex flex-col justify-center items-center">
                     @php
+                        $signatureExists = \App\Support\EmployeeSignature::existsFor($user);
                         $signatureFilename = trim((string) $user->email) . '.png';
                         $signaturePath = public_path('storage/images/ttd_mh_pw/' . $signatureFilename);
                         clearstatcache(true, $signaturePath);
@@ -17,9 +18,23 @@
                             ? filemtime($signaturePath) . '-' . filesize($signaturePath)
                             : time();
                     @endphp
-                    <img src="{{ asset('storage/images/ttd_mh_pw/' . $signatureFilename) . '?v=' . $signatureVersion }}"
-                        alt="Belum Ada Tanda Tangan"
-                        class="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl rounded-lg shadow-md">
+
+                    @if ($signatureExists)
+                        <img src="{{ asset('storage/images/ttd_mh_pw/' . $signatureFilename) . '?v=' . $signatureVersion }}"
+                            alt="Tanda Tangan"
+                            class="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl rounded-lg shadow-md">
+
+                        <x-filament::button type="button" color="danger" size="sm" class="mt-4"
+                            wire:click="deleteSignature"
+                            wire:confirm="Yakin ingin menghapus tanda tangan Anda?"
+                            wire:loading.attr="disabled">
+                            Delete Signature
+                        </x-filament::button>
+                    @else
+                        <div class="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl h-40 flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-gray-500 dark:border-gray-600 dark:text-gray-400">
+                            Belum Ada Tanda Tangan
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
