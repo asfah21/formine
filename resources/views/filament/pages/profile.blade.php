@@ -1,6 +1,5 @@
 <x-filament::page>
-    <form action="{{ route('ttd-pengawas') }}" method="POST" id="myForm" class="space-y-6" wire:submit.prevent="save">
-        @csrf
+    <form id="myForm" class="space-y-6" wire:submit.prevent="save">
         {{ $this->form }} <!-- Menampilkan form yang didefinisikan di Profile.php -->
 
         <link type="text/css" rel="stylesheet" href="./my-css/my-sign-pad.css">
@@ -10,7 +9,12 @@
             <h3 class="mt-1 mb-2 text-sm font-medium text-gray-900 dark:text-white">Your Signature</h3>
             <div class="sm:col-span-2 flex flex-col items-center justify-center w-full p-4 sm:p-6 lg:p-8 bg-white border border-gray-300 rounded-lg shadow-md dark:bg-gray-800 dark:border-gray-600">
                 <div class="flex justify-center items-center">
-                    <img src="{{ asset('storage/images/ttd_mh_pw/' . $user->email .'.png') }}"
+                    @php
+                        $signatureFilename = \App\Support\EmployeeSignature::filenameFor($user->email) ?? (trim((string) $user->email) . '.png');
+                        $signaturePath = public_path('storage/images/ttd_mh_pw/' . $signatureFilename);
+                        $signatureVersion = is_file($signaturePath) ? filemtime($signaturePath) : time();
+                    @endphp
+                    <img src="{{ asset('storage/images/ttd_mh_pw/' . $signatureFilename) . '?v=' . $signatureVersion }}"
                         alt="Belum Ada Tanda Tangan"
                         class="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl rounded-lg shadow-md">
                 </div>
@@ -80,23 +84,10 @@
             // Ambil data tanda tangan
             const dataURL = signaturePad.toDataURL();
 
-            // Tambahkan data tanda tangan ke form sebagai input tersembunyi
-            let signatureInput = document.querySelector('input[name="signature_data"]');
-            if (!signatureInput) {
-                signatureInput = document.createElement('input');
-                signatureInput.type = 'hidden';
-                signatureInput.name = 'signature_data';
-                document.getElementById('myForm').appendChild(signatureInput);
-            }
-            signatureInput.value = dataURL;
-
-            // Kirimkan data melalui Livewire (opsional)
+            // Kirimkan data melalui Livewire
             try {
                 await @this.set('signature_data', dataURL); // Set data tanda tangan di Livewire
                 await @this.save(); // Jalankan fungsi Livewire "save"
-
-                // Setelah berhasil, submit form tradisional
-                document.getElementById('myForm').submit();
             } catch (error) {
                 console.error('Livewire Error:', error);
                 alert('Gagal menyimpan data. Silakan coba lagi.');
