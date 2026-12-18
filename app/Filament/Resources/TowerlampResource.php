@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HandlesApprovalToggle;
+
 use App\Filament\Resources\TowerlampResource\Pages;
 use App\Filament\Resources\TowerlampResource\RelationManagers;
 use App\Models\Towerlamp;
@@ -25,6 +27,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class TowerlampResource extends Resource
 {
+    use HandlesApprovalToggle;
+
     protected static ?string $model = Towerlamp::class;
 
     protected static ?string $navigationGroup = 'Formulir';
@@ -123,8 +127,7 @@ class TowerlampResource extends Resource
                 ->label('Approval')
                 ->onColor('success')
                 ->offColor('warning')
-                // ->toggleable(fn($record, $state) => static::handleApprovalToggle($record, $state))
-                ->updateStateUsing(fn($record, $state) => static::handleApprovalsToggle($record, $state))
+                ->updateStateUsing(fn($record, $state, $livewire) => static::handleApprovalToggle($record, $state, $livewire))
                 ->hidden(auth()->user()->role === 'foreman'),
         ])
         ->filters([
@@ -149,30 +152,6 @@ class TowerlampResource extends Resource
         ]);
     }
 
-    protected static function handleApprovalsToggle($record, $state)
-    {
-        if (!$record) {
-            return; // Jika $record null, keluar dari fungsi
-        }
-
-        $record->update(['approve' => $state]);
-
-        if ($state) {
-            // Jika toggle aktif, set status dengan email pengguna
-            $email = Auth::user()->email;
-            $name = Auth::user()->name;
-            $record->update([
-                'status' => $email . '.png',
-                'pengawas' => $name,
-            ]);
-        } else {
-            // Jika toggle tidak aktif, set status ke null
-            $record->update([
-                'status' => null,
-                'pengawas' => null,
-            ]);
-        }
-    }
 
     // Mengubah generateStatusCount menjadi metode static
     private static function generateStatusCount($record, $columns, $status)

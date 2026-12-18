@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\HandlesApprovalToggle;
+
 use App\Filament\Resources\ExcavatorResource\Pages;
 use App\Filament\Resources\ExcavatorResource\RelationManagers;
 use App\Models\Exca;
@@ -27,6 +29,8 @@ use Carbon\Carbon;
 
 class ExcavatorResource extends Resource
 {
+    use HandlesApprovalToggle;
+
     protected static ?string $model = Exca::class;
 
     protected static ?string $navigationGroup = 'Formulir';
@@ -126,7 +130,7 @@ class ExcavatorResource extends Resource
                 ->label('Approval')
                 ->onColor('success')
                 ->offColor('warning')
-                ->toggleable(fn($record, $state) => static::handleApprovalToggle($record, $state))
+                ->updateStateUsing(fn($record, $state, $livewire) => static::handleApprovalToggle($record, $state, $livewire))
                 ->hidden(auth()->user()->role === 'foreman'),
         ])
         ->filters([
@@ -151,30 +155,6 @@ class ExcavatorResource extends Resource
         ]);
     }
 
-    protected static function handleApprovalToggle($record, $state)
-    {
-        if (!$record) {
-            return; // Jika $record null, keluar dari fungsi
-        }
-
-        $record->update(['approve' => $state]);
-
-        if ($state) {
-            // Jika toggle aktif, set status dengan email pengguna
-            $email = Auth::user()->email;
-            $name = Auth::user()->name;
-            $record->update([
-                'status' => $email . '.png',
-                'pengawas' => $name,
-            ]);
-        } else {
-            // Jika toggle tidak aktif, set status ke null
-            $record->update([
-                'status' => null,
-                'pengawas' => null,
-            ]);
-        }
-    }
 
     // Mengubah generateStatusCount menjadi metode static
     private static function generateStatusCount($record, $columns, $status)

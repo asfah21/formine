@@ -13,8 +13,8 @@ class Login extends BaseLogin
     protected function getEmailFormComponent(): Component
     {
         return TextInput::make('email')
-            ->label('Email / ID')
-            ->placeholder('asfah21@gmail.com atau 2401005')
+            ->label('Email / NIK')
+            ->placeholder('Masukkan email atau NIK')
             ->required()
             ->autocomplete('username')
             ->autofocus()
