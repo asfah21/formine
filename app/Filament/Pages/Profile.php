@@ -6,7 +6,6 @@ use Filament\Pages\Page;
 use Filament\Forms\Components\TextInput;
 use App\Rules\EmailOrId;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Filament\Notifications\Notification;
 
@@ -77,38 +76,12 @@ class Profile extends Page
         $this->email = trim((string) $this->email);
 
         if ($this->signature_data) {
-            $parts = explode(',', $this->signature_data, 2);
-            $encodedImage = $parts[1] ?? null;
-            $decodedImage = $encodedImage !== null ? base64_decode($encodedImage) : false;
+            $signatureData = explode(',', $this->signature_data)[1]; // Hapus header Base64
+            $decodedImage = base64_decode($signatureData);
+            $filePath = 'storage/images/ttd_mh_pw/' . $this->email . '.png';
 
-            if ($decodedImage === false || $decodedImage === '') {
-                Notification::make()
-                    ->title('Gagal menyimpan tanda tangan')
-                    ->body('Data tanda tangan tidak valid. Silakan coba buat ulang tanda tangan Anda.')
-                    ->danger()
-                    ->send();
-
-                return;
-            }
-
-            // Gunakan path relatif seperti sebelumnya bila foldernya memang ada
-            // (CWD = public), fallback ke public_path agar tetap aman.
-            $relativePath = 'storage/images/ttd_mh_pw/' . $this->email . '.png';
-            $filePath = is_dir(dirname($relativePath))
-                ? $relativePath
-                : public_path($relativePath);
-
-            File::ensureDirectoryExists(dirname($filePath));
-
-            if (file_put_contents($filePath, $decodedImage) === false) {
-                Notification::make()
-                    ->title('Gagal menyimpan tanda tangan')
-                    ->body('File tanda tangan tidak dapat ditulis ke server. Silakan hubungi admin.')
-                    ->danger()
-                    ->send();
-
-                return;
-            }
+            // Simpan file menggunakan file_put_contents
+            file_put_contents($filePath, $decodedImage);
         }
 
 
