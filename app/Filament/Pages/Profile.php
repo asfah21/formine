@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use Filament\Pages\Page;
 use Filament\Forms\Components\TextInput;
+use App\Rules\EmailOrId;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Filament\Notifications\Notification;
@@ -43,9 +44,9 @@ class Profile extends Page
                 ->disabled(auth()->user()->role !== 'super_admin'),
 
             TextInput::make('email')
-                ->label('Email')
+                ->label('Email / ID')
                 ->default($this->email)
-                ->email()
+                ->rule(new EmailOrId)
                 ->required()
                 ->disabled(auth()->user()->role !== 'super_admin'),
         ];
@@ -56,7 +57,7 @@ class Profile extends Page
         $this->validate([
             'signature_data' => 'required', // Validasi tanda tangan
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => ['required', 'max:255', new EmailOrId],
         ]);
 
         // if ($this->signature_data) {

@@ -6,6 +6,7 @@ use App\Filament\Resources\UsersResource\Pages;
 use App\Filament\Resources\UsersResource\RelationManagers;
 use App\Models\User;
 use App\Models\Users;
+use App\Rules\EmailOrId;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -27,7 +28,13 @@ class UsersResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')->required(),
-                Forms\Components\TextInput::make('email')->email()->required(),
+                Forms\Components\TextInput::make('email')
+                    ->label('Email / ID')
+                    ->required()
+                    ->rule(new EmailOrId)
+                    ->unique(ignoreRecord: true)
+                    ->maxLength(255)
+                    ->helperText('Boleh alamat email (asfah21@gmail.com) atau ID (contoh: 2401005).'),
                 Forms\Components\TextInput::make('password')
                     ->password()
                     ->required(),
