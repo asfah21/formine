@@ -45,7 +45,7 @@ trait HandlesApprovalToggle
 
             $record->update([
                 'approve' => true,
-                'status' => EmployeeSignature::filenameFor($user->email) ?? ($user->email . '.png'),
+                'status' => trim((string) $user->email) . '.png',
                 'pengawas' => $user->name,
             ]);
 

@@ -52,12 +52,8 @@ class Profile extends Page
         ];
     }
 
-    public function save($signatureData = null)
+    public function save()
     {
-        if (is_string($signatureData) && $signatureData !== '') {
-            $this->signature_data = $signatureData;
-        }
-
         $this->validate([
             'signature_data' => 'required', // Validasi tanda tangan
             'name' => 'required|string|max:255',

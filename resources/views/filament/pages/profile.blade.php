@@ -10,7 +10,7 @@
             <div class="sm:col-span-2 flex flex-col items-center justify-center w-full p-4 sm:p-6 lg:p-8 bg-white border border-gray-300 rounded-lg shadow-md dark:bg-gray-800 dark:border-gray-600">
                 <div class="flex justify-center items-center">
                     @php
-                        $signatureFilename = \App\Support\EmployeeSignature::filenameFor($user->email) ?? (trim((string) $user->email) . '.png');
+                        $signatureFilename = trim((string) $user->email) . '.png';
                         $signaturePath = public_path('storage/images/ttd_mh_pw/' . $signatureFilename);
                         $signatureVersion = is_file($signaturePath) ? filemtime($signaturePath) : time();
                     @endphp
@@ -84,9 +84,13 @@
             // Ambil data tanda tangan
             const dataURL = signaturePad.toDataURL();
 
-            // Kirimkan data melalui Livewire dalam satu request
+            // Kirimkan data melalui Livewire
             try {
-                await @this.save(dataURL); // Jalankan fungsi Livewire "save" dengan data tanda tangan
+                await @this.set('signature_data', dataURL); // Set data tanda tangan di Livewire
+                await @this.save(); // Jalankan fungsi Livewire "save"
+
+                // Refresh halaman agar tanda tangan terbaru langsung tampil
+                window.location.reload();
             } catch (error) {
                 console.error('Livewire Error:', error);
                 alert('Gagal menyimpan data. Silakan coba lagi.');
