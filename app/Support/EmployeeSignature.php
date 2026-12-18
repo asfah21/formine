@@ -7,14 +7,74 @@ use Illuminate\Contracts\Auth\Authenticatable;
 class EmployeeSignature
 {
     /**
+     * Direktori utama tempat file tanda tangan disimpan dan di-serve web server.
+     */
+    public const PRIMARY_DIRECTORY = '/gsi.db-ku.com/storage/images/ttd_mh_pw';
+
+    /**
      * Direktori tempat file tanda tangan disimpan.
      */
     protected static function directories(): array
     {
         return [
+            static::PRIMARY_DIRECTORY,
             public_path('storage/images/ttd_mh_pw'),
             storage_path('app/public/images/ttd_mh_pw'),
         ];
+    }
+
+    /**
+     * Path lengkap file tanda tangan di direktori utama.
+     */
+    public static function targetPathFor(?string $email): ?string
+    {
+        $email = trim((string) $email);
+
+        if ($email === '') {
+            return null;
+        }
+
+        return static::PRIMARY_DIRECTORY . DIRECTORY_SEPARATOR . $email . '.png';
+    }
+
+    /**
+     * Simpan file tanda tangan ke direktori utama dan bersihkan duplikat lama.
+     */
+    public static function saveFor(?string $email, string $binary): bool
+    {
+        $filePath = static::targetPathFor($email);
+
+        if ($filePath === null || $binary === '' || ! is_dir(static::PRIMARY_DIRECTORY)) {
+            return false;
+        }
+
+        $written = @file_put_contents($filePath, $binary, LOCK_EX);
+        clearstatcache(true, $filePath);
+
+        if ($written === false || ! is_file($filePath) || filesize($filePath) === 0) {
+            return false;
+        }
+
+        $expectedName = basename($filePath);
+        $primaryRealPath = realpath($filePath);
+
+        foreach (array_slice(static::directories(), 1) as $legacyDirectory) {
+            if (! is_dir($legacyDirectory)) {
+                continue;
+            }
+
+            foreach (glob($legacyDirectory . DIRECTORY_SEPARATOR . '*.png') ?: [] as $legacyFile) {
+                if (
+                    strcasecmp(basename($legacyFile), $expectedName) === 0 &&
+                    is_file($legacyFile) &&
+                    realpath($legacyFile) !== $primaryRealPath
+                ) {
+                    @unlink($legacyFile);
+                }
+            }
+        }
+
+        return true;
     }
 
     /**

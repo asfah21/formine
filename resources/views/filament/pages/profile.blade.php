@@ -11,10 +11,14 @@
                 <div class="flex flex-col justify-center items-center">
                     @php
                         $signatureExists = \App\Support\EmployeeSignature::existsFor($user);
-                        $signatureFilename = trim((string) $user->email) . '.png';
-                        $signaturePath = public_path('storage/images/ttd_mh_pw/' . $signatureFilename);
-                        clearstatcache(true, $signaturePath);
-                        $signatureVersion = is_file($signaturePath)
+                        $signaturePath = \App\Support\EmployeeSignature::pathFor($user->email);
+                        $signatureFilename = $signaturePath !== null
+                            ? basename($signaturePath)
+                            : trim((string) $user->email) . '.png';
+                        if ($signaturePath !== null) {
+                            clearstatcache(true, $signaturePath);
+                        }
+                        $signatureVersion = $signaturePath !== null
                             ? filemtime($signaturePath) . '-' . filesize($signaturePath)
                             : time();
                     @endphp
